@@ -1,0 +1,535 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0C55842CA4F64585B5DBE214 /* ChannelChatApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CD4910A5054B03E1DD8A052 /* ChannelChatApp.swift */; };
+		2DABA9D46BA390D7150F7DDE /* Conversation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E91ACEA625DA8681267C317 /* Conversation.swift */; };
+		4E118198F080985C49E10274 /* PhotoViewer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1474C76A84D337A55758891A /* PhotoViewer.swift */; };
+		5D9E4DD7FD6A0BC209DB5670 /* Storage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A125B8C782F3226B59262EE /* Storage.swift */; };
+		9E2239E4B116B1CA3B01AFEF /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = CC279131B6571D9081283C62 /* Localizable.strings */; };
+		C4FEE6CF7825411C6B795986 /* ChatScenarios.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA716E2725D24D17F259DFB5 /* ChatScenarios.swift */; };
+		C76659C20A1A15E8971776C3 /* DemoTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6093A029FE0B52FEFAD19808 /* DemoTransport.swift */; };
+		CAEB4DA68F02842FA2DB2015 /* StateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C30018C17ED1C089681F7B76 /* StateTests.swift */; };
+		D2CFF9F946EFF94EC9D633D6 /* ChatAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 674FF00AF6AE36D97F490949 /* ChatAPI.swift */; };
+		F09CBAE91721BE6C43513441 /* ChatStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28207FD4DE8C83DA5E5D155B /* ChatStore.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		66E172897D1BFA3ABAD2252F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1770445FDF4E40113AF3E02A /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = CC39EAFDFA4E185788D9F5CF;
+			remoteInfo = ChannelChat;
+		};
+		93EA3426F615F079E380F74C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1770445FDF4E40113AF3E02A /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = CC39EAFDFA4E185788D9F5CF;
+			remoteInfo = ChannelChat;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		08AC87FAE2936897348CAF2D /* ChannelChatTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = ChannelChatTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		1474C76A84D337A55758891A /* PhotoViewer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoViewer.swift; sourceTree = "<group>"; };
+		1E91ACEA625DA8681267C317 /* Conversation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Conversation.swift; sourceTree = "<group>"; };
+		28207FD4DE8C83DA5E5D155B /* ChatStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatStore.swift; sourceTree = "<group>"; };
+		2CD4910A5054B03E1DD8A052 /* ChannelChatApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChannelChatApp.swift; sourceTree = "<group>"; };
+		3359A02AC9AB7100D8140BFA /* ChannelChat.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ChannelChat.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		6093A029FE0B52FEFAD19808 /* DemoTransport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoTransport.swift; sourceTree = "<group>"; };
+		674FF00AF6AE36D97F490949 /* ChatAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatAPI.swift; sourceTree = "<group>"; };
+		8A125B8C782F3226B59262EE /* Storage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Storage.swift; sourceTree = "<group>"; };
+		9F15C07A9822DA10786CDF8B /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/Localizable.strings; sourceTree = "<group>"; };
+		C30018C17ED1C089681F7B76 /* StateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StateTests.swift; sourceTree = "<group>"; };
+		DA716E2725D24D17F259DFB5 /* ChatScenarios.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatScenarios.swift; sourceTree = "<group>"; };
+		EDF4569218520ECFF64532FC /* ChannelChatUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = ChannelChatUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		074BB5E92CEB1FA5C5C544F1 /* ChannelChatUITests */ = {
+			isa = PBXGroup;
+			children = (
+				DA716E2725D24D17F259DFB5 /* ChatScenarios.swift */,
+			);
+			path = ChannelChatUITests;
+			sourceTree = "<group>";
+		};
+		2246E9FE96F5F0FB73DD57F7 = {
+			isa = PBXGroup;
+			children = (
+				72BF5C3252064D03FC85AC0F /* ChannelChat */,
+				A0CC3F331505E8991DBBDA24 /* ChannelChatTests */,
+				074BB5E92CEB1FA5C5C544F1 /* ChannelChatUITests */,
+				B3373AF0F76820261B2FCEAB /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		72BF5C3252064D03FC85AC0F /* ChannelChat */ = {
+			isa = PBXGroup;
+			children = (
+				2CD4910A5054B03E1DD8A052 /* ChannelChatApp.swift */,
+				674FF00AF6AE36D97F490949 /* ChatAPI.swift */,
+				28207FD4DE8C83DA5E5D155B /* ChatStore.swift */,
+				1E91ACEA625DA8681267C317 /* Conversation.swift */,
+				6093A029FE0B52FEFAD19808 /* DemoTransport.swift */,
+				1474C76A84D337A55758891A /* PhotoViewer.swift */,
+				8A125B8C782F3226B59262EE /* Storage.swift */,
+				CC279131B6571D9081283C62 /* Localizable.strings */,
+			);
+			path = ChannelChat;
+			sourceTree = "<group>";
+		};
+		A0CC3F331505E8991DBBDA24 /* ChannelChatTests */ = {
+			isa = PBXGroup;
+			children = (
+				C30018C17ED1C089681F7B76 /* StateTests.swift */,
+			);
+			path = ChannelChatTests;
+			sourceTree = "<group>";
+		};
+		B3373AF0F76820261B2FCEAB /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				3359A02AC9AB7100D8140BFA /* ChannelChat.app */,
+				08AC87FAE2936897348CAF2D /* ChannelChatTests.xctest */,
+				EDF4569218520ECFF64532FC /* ChannelChatUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		1AC482BBF3C28C993AE37C58 /* ChannelChatTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E9694617475B1BE915733631 /* Build configuration list for PBXNativeTarget "ChannelChatTests" */;
+			buildPhases = (
+				C68BBA9DA75532899A67A521 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				0E5799EB49E8B061E4906E0E /* PBXTargetDependency */,
+			);
+			name = ChannelChatTests;
+			packageProductDependencies = (
+			);
+			productName = ChannelChatTests;
+			productReference = 08AC87FAE2936897348CAF2D /* ChannelChatTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		77B24E8CEA2B1D83986C54AB /* ChannelChatUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 87E6B7CA0DB5B2B0E9882F96 /* Build configuration list for PBXNativeTarget "ChannelChatUITests" */;
+			buildPhases = (
+				08D98762F464475B750BE89C /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B7A275A7E6352D404FBBE406 /* PBXTargetDependency */,
+			);
+			name = ChannelChatUITests;
+			packageProductDependencies = (
+			);
+			productName = ChannelChatUITests;
+			productReference = EDF4569218520ECFF64532FC /* ChannelChatUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		CC39EAFDFA4E185788D9F5CF /* ChannelChat */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 44EECE7063CD2C659B4E7EE8 /* Build configuration list for PBXNativeTarget "ChannelChat" */;
+			buildPhases = (
+				D2CC87C45CABD9246FB336D0 /* Sources */,
+				EAF6AA9DC63B92F559594740 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ChannelChat;
+			packageProductDependencies = (
+			);
+			productName = ChannelChat;
+			productReference = 3359A02AC9AB7100D8140BFA /* ChannelChat.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		1770445FDF4E40113AF3E02A /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					77B24E8CEA2B1D83986C54AB = {
+						TestTargetID = CC39EAFDFA4E185788D9F5CF;
+					};
+				};
+			};
+			buildConfigurationList = 19943AF56E5533E3AAA5A904 /* Build configuration list for PBXProject "ChannelChat" */;
+			developmentRegion = ru;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				ru,
+			);
+			mainGroup = 2246E9FE96F5F0FB73DD57F7;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = B3373AF0F76820261B2FCEAB /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				CC39EAFDFA4E185788D9F5CF /* ChannelChat */,
+				1AC482BBF3C28C993AE37C58 /* ChannelChatTests */,
+				77B24E8CEA2B1D83986C54AB /* ChannelChatUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		EAF6AA9DC63B92F559594740 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9E2239E4B116B1CA3B01AFEF /* Localizable.strings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		08D98762F464475B750BE89C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C4FEE6CF7825411C6B795986 /* ChatScenarios.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C68BBA9DA75532899A67A521 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CAEB4DA68F02842FA2DB2015 /* StateTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D2CC87C45CABD9246FB336D0 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0C55842CA4F64585B5DBE214 /* ChannelChatApp.swift in Sources */,
+				D2CFF9F946EFF94EC9D633D6 /* ChatAPI.swift in Sources */,
+				F09CBAE91721BE6C43513441 /* ChatStore.swift in Sources */,
+				2DABA9D46BA390D7150F7DDE /* Conversation.swift in Sources */,
+				C76659C20A1A15E8971776C3 /* DemoTransport.swift in Sources */,
+				4E118198F080985C49E10274 /* PhotoViewer.swift in Sources */,
+				5D9E4DD7FD6A0BC209DB5670 /* Storage.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		0E5799EB49E8B061E4906E0E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = CC39EAFDFA4E185788D9F5CF /* ChannelChat */;
+			targetProxy = 93EA3426F615F079E380F74C /* PBXContainerItemProxy */;
+		};
+		B7A275A7E6352D404FBBE406 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = CC39EAFDFA4E185788D9F5CF /* ChannelChat */;
+			targetProxy = 66E172897D1BFA3ABAD2252F /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin PBXVariantGroup section */
+		CC279131B6571D9081283C62 /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				9F15C07A9822DA10786CDF8B /* ru */,
+			);
+			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
+/* Begin XCBuildConfiguration section */
+		162E1B9E1364E650806BBD70 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.may-na.ChannelChat.Tests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ChannelChat.app/ChannelChat";
+			};
+			name = Debug;
+		};
+		3341D74BB4A017BB12938B9E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_KEY_CFBundleDisplayName = "Каналы";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.may-na.ChannelChat";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		51FB2210EA530A4E2ACD5EDC /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_KEY_CFBundleDisplayName = "Каналы";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.may-na.ChannelChat";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		6810332FAF4F7FC65922F343 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.may-na.ChannelChat.UITests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = ChannelChat;
+			};
+			name = Debug;
+		};
+		7198C62296C3B0DFA882EE9C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.may-na.ChannelChat.UITests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = ChannelChat;
+			};
+			name = Release;
+		};
+		96ADF63727BD77E9CDEC2F23 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		9CCDB6FBD04A98B6F30909E7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		F28F20F7A699D9571ABE56A8 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "io.github.may-na.ChannelChat.Tests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ChannelChat.app/ChannelChat";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		19943AF56E5533E3AAA5A904 /* Build configuration list for PBXProject "ChannelChat" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				96ADF63727BD77E9CDEC2F23 /* Debug */,
+				9CCDB6FBD04A98B6F30909E7 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		44EECE7063CD2C659B4E7EE8 /* Build configuration list for PBXNativeTarget "ChannelChat" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3341D74BB4A017BB12938B9E /* Debug */,
+				51FB2210EA530A4E2ACD5EDC /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		87E6B7CA0DB5B2B0E9882F96 /* Build configuration list for PBXNativeTarget "ChannelChatUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6810332FAF4F7FC65922F343 /* Debug */,
+				7198C62296C3B0DFA882EE9C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		E9694617475B1BE915733631 /* Build configuration list for PBXNativeTarget "ChannelChatTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				162E1B9E1364E650806BBD70 /* Debug */,
+				F28F20F7A699D9571ABE56A8 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 1770445FDF4E40113AF3E02A /* Project object */;
+}
