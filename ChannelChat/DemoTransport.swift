@@ -11,7 +11,29 @@ final class DemoTransport: URLProtocol {
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
     override func stopLoading() {}
 
-    private func body() -> [String: String] {
+    private static let historyKey = "ChannelChat.demo.server.v4"
+
+    private static func extraPosts(_ channel: String) -> [Post] {
+        let data = UserDefaults.standard.data(forKey: historyKey + channel)
+        return data.flatMap { try? JSONDecoder().decode([Post].self, from: $0) } ?? []
+    }
+
+    @discardableResult
+    private static func append(_ text: String, from sender: String, to channel: String) -> Int64 {
+        lock.lock()
+        defer { lock.unlock() }
+        var posts = extraPosts(channel)
+        let id = (posts.last?.id ?? 100) + 1
+        posts.append(Post(id: id, sender: sender, text: text))
+        UserDefaults.standard.set(try? JSONEncoder().encode(Array(posts.suffix(300))), forKey: historyKey + channel)
+        return id
+    }
+
+    static func addIncoming(to channel: String) {
+        append(L("Новое сообщение для проверки"), from: "Alex", to: channel)
+    }
+
+    private func body() -> Data {
         var bytes = request.httpBody ?? Data()
         if bytes.isEmpty, let stream = request.httpBodyStream {
             stream.open()
@@ -23,7 +45,7 @@ final class DemoTransport: URLProtocol {
                 bytes.append(contentsOf: buf.prefix(n))
             }
         }
-        return (try? JSONDecoder().decode([String: String].self, from: bytes)) ?? [:]
+        return bytes
     }
 
     override func startLoading() {
@@ -34,7 +56,7 @@ final class DemoTransport: URLProtocol {
         let rooms = ["design@channel", "swift@channel"]
         switch url.pathComponents.dropFirst().first {
         case "login":
-            let login = body()
+            let login = (try? JSONDecoder().decode([String: String].self, from: body())) ?? [:]
             if login["pwd"] == "1234" && !(login["name"] ?? "").isEmpty { data = Data("demo-token".utf8) }
             else { code = 401 }
         case "channels":
@@ -42,12 +64,16 @@ final class DemoTransport: URLProtocol {
         case "channel":
             let params = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
             let before = Int64(params.first { $0.name == "lastKnownId" }?.value ?? "") ?? .max
-            let items: [[String: Any]] = (1...45).reversed().filter { $0 < before }.prefix(20).map { id in
-                let payload: [String: Any] = id == 45 ? ["Image": ["link": "sample.png"]] :
-                    ["Text": ["text": "\(url.lastPathComponent) · \(id)"]]
-                return ["id": id, "from": "Alex", "data": payload]
+            let items: [Post] = (Int64(1)...45).map { id in
+                if id == 45 {
+                    return Post(id: id, sender: "Alex", payload: Payload(text: nil, image: .init(link: "sample.png")))
+                }
+                return Post(id: id, sender: "Alex", text: "\(url.lastPathComponent) · \(id)")
             }
-            data = (try? JSONSerialization.data(withJSONObject: items)) ?? Data()
+            let reverse = params.first { $0.name == "reverse" }?.value == "true"
+            let ordered = items + Self.extraPosts(url.lastPathComponent)
+            let result = reverse ? ordered.reversed().filter { $0.id < before } : ordered.filter { $0.id > before }
+            data = (try? JSONEncoder().encode(Array(result.prefix(20)))) ?? Data()
         case "img", "thumb":
             let format = UIGraphicsImageRendererFormat()
             format.scale = 1
@@ -69,7 +95,12 @@ final class DemoTransport: URLProtocol {
             else if n == 1 && args.contains("--fail-first-send") {
                 client?.urlProtocol(self, didFailWithError: URLError(.networkConnectionLost))
                 return
-            } else { data = Data(String(100 + n).utf8) }
+            } else {
+                struct Outgoing: Decodable { let from, to: String; let data: Payload }
+                if let post = try? JSONDecoder().decode(Outgoing.self, from: body()), let text = post.data.text?.text {
+                    data = Data(String(Self.append(text, from: post.from, to: post.to)).utf8)
+                } else { code = 400 }
+            }
         case "logout": break
         default: code = 404
         }

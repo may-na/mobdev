@@ -5,6 +5,8 @@ struct Conversation: View {
     let channel: String
     @ObservedObject var state: Timeline
     @State private var retry: PendingPost?
+    @State private var editing: PendingPost?
+    @State private var editedText = ""
 
     var body: some View {
         VStack(spacing: 0) {
@@ -15,18 +17,18 @@ struct Conversation: View {
                     Button(L("Обновить")) { Task { await store.load(channel, refresh: true) } }
                 }.padding(.horizontal).padding(.vertical, 4)
             }
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 10) {
-                    if state.hasOlder {
-                        Button(L("Предыдущие сообщения")) { Task { await store.load(channel, older: true) } }
-                            .disabled(state.busy).frame(maxWidth: .infinity)
-                    }
-                    if state.busy { ProgressView().frame(maxWidth: .infinity) }
-                    if state.posts.isEmpty && state.pending.isEmpty && !state.busy && state.error == nil {
-                        Text(L("Пока нет сообщений")).foregroundStyle(.secondary)
-                    }
-                    ForEach(state.posts) { post in
-                        if !state.confirmedIDs.contains(post.id) {
+            GeometryReader { viewport in
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 10) {
+                        if state.hasOlder {
+                            Button(L("Предыдущие сообщения")) { Task { await store.load(channel, older: true) } }
+                                .disabled(state.busy).frame(maxWidth: .infinity)
+                        }
+                        if state.busy { ProgressView().frame(maxWidth: .infinity) }
+                        if state.posts.isEmpty && state.pending.isEmpty && !state.busy && state.error == nil {
+                            Text(L("Пока нет сообщений")).foregroundStyle(.secondary)
+                        }
+                        ForEach(state.posts) { post in
                             bubble(author: post.from, mine: post.from == store.session?.name) {
                                 if let link = post.data.image?.link {
                                     Button { store.photo = Photo(id: link) } label: {
@@ -36,25 +38,52 @@ struct Conversation: View {
                                 } else {
                                     Text(post.data.text?.text ?? L("Сообщение без текста")).textSelection(.enabled)
                                 }
+                                if post.from == store.session?.name {
+                                    Label(L("Отправлено"), systemImage: "checkmark").font(.caption)
+                                }
                             }.id("s\(post.id)")
-                        } else if let item = state.pending.first(where: { if case .sent(post.id) = $0.status { return true }; return false }) {
-                            localBubble(item).id(item.id.uuidString)
                         }
+                        ForEach(state.pending) { item in localBubble(item).id(item.id.uuidString) }
+                        Color.clear.frame(height: 1).id("end")
                     }
-                    ForEach(state.pending.filter { item in
-                        if case .sent(let id) = item.status { return !state.posts.contains(where: { $0.id == id }) }
-                        return true
-                    }) { item in localBubble(item).id(item.id.uuidString) }
+                    .scrollTargetLayout().padding()
+                    .background(alignment: .bottom) {
+                        GeometryReader { geo in
+                            Color.clear.preference(key: BottomEdge.self, value: geo.frame(in: .named("history")).maxY)
+                        }.frame(height: 1)
+                    }
                 }
-                .scrollTargetLayout().padding()
+                .defaultScrollAnchor(.bottom)
+                .scrollPosition(id: Binding(get: { state.anchor }, set: { if let value = $0 { state.anchor = value } }))
+                .coordinateSpace(name: "history")
+                .onPreferenceChange(BottomEdge.self) { y in
+                    store.reachedEnd(y > 0 && y <= viewport.size.height + 2, channel: channel)
+                }
+                .onChange(of: store.account.rooms[channel]?.unread) { _, _ in
+                    if state.atEnd { store.reachedEnd(true, channel: channel) }
+                }
+                .scrollDismissesKeyboard(.interactively)
+                .refreshable { await store.load(channel, refresh: true) }
             }
-            .scrollPosition(id: Binding(get: { state.anchor }, set: { if let value = $0 { state.anchor = value } }))
-            .scrollDismissesKeyboard(.interactively)
-            .refreshable { await store.load(channel, refresh: true) }
+            if (store.account.rooms[channel]?.unread ?? 0) > 0 {
+                Button(L("Новые сообщения")) { state.anchor = "end" }.buttonStyle(.bordered)
+            }
             Divider()
             composer
         }
         .navigationTitle(channel).navigationBarTitleDisplayMode(.inline)
+        .sheet(item: $editing) { item in
+            NavigationStack {
+                Form {
+                    TextField(L("Сообщение"), text: $editedText, axis: .vertical)
+                    Button(L("Сохранить")) {
+                        store.change(item.id, channel: channel, text: editedText)
+                        editing = nil
+                    }.disabled(editedText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    Button(L("Отмена")) { editing = nil }
+                }.navigationTitle(L("Изменить сообщение"))
+            }
+        }
         .alert(L("Повторить отправку?"), isPresented: Binding(get: { retry != nil }, set: { if !$0 { retry = nil } }),
                presenting: retry) { item in
             Button(L("Отправить ещё раз")) { Task { await store.send(channel, retry: item.id) } }
@@ -81,10 +110,14 @@ struct Conversation: View {
             Text(item.text)
             switch item.status {
             case .sending: Label(L("Отправляется"), systemImage: "clock")
-            case .sent: Label(L("Отправлено"), systemImage: "checkmark")
+            case .queued:
+                Label(L("В очереди"), systemImage: "tray")
+                Button(L("Изменить сообщение")) { editedText = item.text; editing = item }
+                Button(L("Отменить отправку")) { store.change(item.id, channel: channel, text: nil) }
             case .uncertain:
                 Label(L("Не удалось подтвердить отправку"), systemImage: "exclamationmark.circle")
                 Button(L("Повторить отправку")) { retry = item }.disabled(state.sending)
+                Button(L("Убрать из очереди")) { store.change(item.id, channel: channel, text: nil) }
                 Button(L("Вернуть в редактор")) { store.restore(item, channel: channel) }
             }
         }
@@ -100,4 +133,9 @@ struct Conversation: View {
                     in: RoundedRectangle(cornerRadius: 14))
         .frame(maxWidth: .infinity, alignment: mine ? .trailing : .leading)
     }
+}
+
+private struct BottomEdge: PreferenceKey {
+    static let defaultValue: CGFloat = .infinity
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() }
 }

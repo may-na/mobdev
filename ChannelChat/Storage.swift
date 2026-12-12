@@ -5,7 +5,7 @@ struct Storage {
     private let namespace: String?
     init(namespace: String? = nil) { self.namespace = namespace }
 
-    private var service: String {
+    var service: String {
         if let namespace { return namespace }
         var name = Bundle.main.bundleIdentifier ?? "ChannelChat"
         if ChatAPI.usingDemo { name += ".demo" }
@@ -38,10 +38,10 @@ struct Storage {
         } else if status != errSecSuccess { throw ChatError.storage }
     }
 
-    func clear(_ session: Session) throws {
+    func clear(_ session: Session, eraseDrafts: Bool = true) throws {
         let status = SecItemDelete(key as CFDictionary)
         guard status == errSecSuccess || status == errSecItemNotFound else { throw ChatError.storage }
-        UserDefaults.standard.removeObject(forKey: draftKey(session))
+        if eraseDrafts { UserDefaults.standard.removeObject(forKey: draftKey(session)) }
     }
 
     private func draftKey(_ session: Session) -> String { "\(service).drafts.\(session.name)" }

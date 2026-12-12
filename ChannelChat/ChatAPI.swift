@@ -6,13 +6,13 @@ struct Session: Codable, Equatable {
 }
 
 enum ChatError: Error {
-    case credentials, expired, network, service, invalid, storage
+    case credentials, expired, offline, network, service, invalid, storage
 
     var message: String {
         switch self {
         case .credentials: return L("Неверный логин или пароль")
         case .expired: return L("Сессия истекла. Войдите снова.")
-        case .network: return L("Не удалось связаться с сервером")
+        case .offline, .network: return L("Не удалось связаться с сервером")
         case .service: return L("Сервис временно недоступен")
         case .invalid: return L("Не удалось прочитать ответ сервера")
         case .storage: return L("Не удалось обновить данные входа в Связке ключей")
@@ -22,20 +22,30 @@ enum ChatError: Error {
 
 func L(_ key: String) -> String { NSLocalizedString(key, comment: "") }
 
-struct Payload: Codable {
-    struct Words: Codable { let text: String }
-    struct Picture: Codable { let link: String? }
+struct Payload: Codable, Equatable {
+    struct Words: Codable, Equatable { let text: String }
+    struct Picture: Codable, Equatable { let link: String? }
     let text: Words?
     let image: Picture?
     enum CodingKeys: String, CodingKey { case text = "Text", image = "Image" }
 }
 
-struct Post: Decodable, Identifiable {
+struct Post: Codable, Equatable, Identifiable {
     let id: Int64
     let from: String
     let data: Payload
 
     enum CodingKeys: String, CodingKey { case id, from, data }
+    init(id: Int64, sender: String, text: String) {
+        self.init(id: id, sender: sender, payload: Payload(text: .init(text: text), image: nil))
+    }
+
+    init(id: Int64, sender: String, payload: Payload) {
+        self.id = id
+        from = sender
+        data = payload
+    }
+
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         if let n = try? c.decode(Int64.self, forKey: .id) {
@@ -54,6 +64,7 @@ protocol ChatServing {
     func login(_ name: String, _ password: String) async throws -> Session
     func channels(_ session: Session) async throws -> [String]
     func history(_ channel: String, before cursor: Int64?, session: Session) async throws -> [Post]
+    func updates(_ channel: String, after id: Int64, session: Session) async throws -> [Post]
     func send(_ text: String, to channel: String, session: Session) async throws -> Int64
     func image(_ path: String, full: Bool, session: Session) async throws -> Data
     func logout(_ session: Session) async
@@ -91,6 +102,7 @@ struct ChatAPI: ChatServing {
         if let session { request.setValue(session.token, forHTTPHeaderField: "X-Auth-Token") }
         let result: (Data, URLResponse)
         do { result = try await transport.data(for: request) }
+        catch let failure as URLError where failure.code == .notConnectedToInternet { throw ChatError.offline }
         catch { throw ChatError.network }
         guard let response = result.1 as? HTTPURLResponse else { throw ChatError.invalid }
         switch response.statusCode {
@@ -115,10 +127,18 @@ struct ChatAPI: ChatServing {
     }
 
     func history(_ channel: String, before cursor: Int64?, session: Session) async throws -> [Post] {
+        try await fetchPage(channel, cursor: cursor ?? Int64.max, reverse: true, session: session)
+    }
+
+    func updates(_ channel: String, after id: Int64, session: Session) async throws -> [Post] {
+        try await fetchPage(channel, cursor: id, reverse: false, session: session)
+    }
+
+    private func fetchPage(_ channel: String, cursor: Int64, reverse: Bool, session: Session) async throws -> [Post] {
         let url = base.appending(component: "channel").appending(component: channel)
             .appending(queryItems: [URLQueryItem(name: "limit", value: "20"),
-                                    URLQueryItem(name: "reverse", value: "true"),
-                                    URLQueryItem(name: "lastKnownId", value: String(cursor ?? Int64.max))])
+                                    URLQueryItem(name: "reverse", value: String(reverse)),
+                                    URLQueryItem(name: "lastKnownId", value: String(cursor))])
         let data = try await request(url, session: session)
         return try JSONDecoder().decode([Post].self, from: data)
     }

@@ -2,16 +2,37 @@ import SwiftUI
 
 @main
 struct ChannelChatApp: App {
-    @StateObject private var store = ChatStore()
+    @UIApplicationDelegateAdaptor(ChatAppDelegate.self) private var delegate
     var body: some Scene {
-        WindowGroup {
-            Group {
-                if store.session != nil { Browser() }
-                else { Login() }
-            }
-            .environmentObject(store)
-            .tint(.indigo)
+        WindowGroup { ChatRoot(store: delegate.store) }
+    }
+}
+
+private struct ChatRoot: View {
+    @ObservedObject var store: ChatStore
+    @Environment(\.scenePhase) private var phase
+
+    var body: some View {
+        Group {
+            if store.session != nil { Browser() }
+            else { Login() }
         }
+        .environmentObject(store)
+        .tint(.indigo)
+        .onAppear { store.startNetwork() }
+        .onChange(of: phase, initial: true) { _, value in store.active = value == .active }
+        .task(id: RunState(user: store.session?.name, generation: store.generation, active: store.active, online: store.online)) {
+            await store.runChecks()
+        }
+        .alert(L("Каналы"), isPresented: Binding(get: { store.notice != nil }, set: { if !$0 { store.notice = nil } })) {
+            Button(L("Закрыть")) { store.notice = nil }
+        } message: { Text(store.notice ?? "") }
+    }
+
+    private struct RunState: Equatable {
+        let user: String?
+        let generation: UUID
+        let active, online: Bool
     }
 }
 
@@ -102,7 +123,7 @@ private struct Browser: View {
         .fullScreenCover(item: $store.photo) { photo in
             PhotoViewer(path: photo.id).environmentObject(store)
         }
-        .onAppear { Task { await store.loadChannels() } }
+
     }
 }
 
@@ -110,6 +131,9 @@ private struct Channels: View {
     @EnvironmentObject var store: ChatStore
     var body: some View {
         List {
+            if store.requestingAlerts {
+                ProgressView(L("Запрос разрешения на уведомления")).accessibilityIdentifier("authPending")
+            }
             if let error = store.channelsError {
                 Section {
                     Text(error).foregroundStyle(.secondary)
@@ -126,15 +150,47 @@ private struct Channels: View {
                         Image(systemName: "number").foregroundStyle(.indigo)
                         Text(name).foregroundStyle(.primary)
                         Spacer()
+                        if store.account.rooms[name]?.muted == true { Image(systemName: "bell.slash") }
+                        let unread = store.account.rooms[name]?.unread ?? 0
+                        if unread > 0 {
+                            Text(unread, format: .number).font(.caption.bold()).padding(5)
+                                .background(.indigo.opacity(0.15), in: Capsule())
+                                .accessibilityLabel(String(format: L("Новых сообщений: %lld"), Int64(unread)))
+                        }
                         if store.selected == name { Image(systemName: "checkmark").foregroundStyle(.indigo) }
                     }.contentShape(Rectangle())
                 }.accessibilityIdentifier("channel-" + name)
+                    .contextMenu { Button(store.account.rooms[name]?.muted == true ? L("Включить звук канала") : L("Тихий режим")) { store.toggleMute(name) } }
             }
         }
         .refreshable { await store.loadChannels(refresh: true) }
         .navigationTitle(L("Каналы"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                Menu {
+                    Button(store.account.alerts ? L("Отключить уведомления") : L("Включить уведомления")) {
+                        Task { await store.toggleAlerts() }
+                    }.disabled(store.requestingAlerts)
+                    #if DEBUG
+                    if ChatAPI.usingDemo {
+                        Button(store.online ? L("Отключить сеть") : L("Восстановить сеть")) { store.toggleDemoNetwork() }
+                        Button(L("Новое сообщение в демо-канале")) {
+                            let name = store.selected == "design@channel" ? "swift@channel" : "design@channel"
+                            DemoTransport.addIncoming(to: name)
+                            Task { await store.check() }
+                        }
+                        if let selected = store.selected {
+                            Button(L("Новое сообщение в открытом чате")) {
+                                DemoTransport.addIncoming(to: selected)
+                                Task { await store.check() }
+                            }
+                        }
+                    }
+                    #endif
+                } label: { Image(systemName: "slider.horizontal.3") }
+                .accessibilityLabel(L("Настройки каналов")).accessibilityIdentifier("channelOptions")
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Button(L("Выйти")) { store.end() }.accessibilityIdentifier("logout")
             }

@@ -5,24 +5,27 @@ struct ChatImage: View {
     let path: String
     let full: Bool
     @State private var picture: UIImage?
-    @State private var failed = false
+    @State private var errorText: String?
     @State private var attempt = 0
 
     var body: some View {
         Group {
             if let picture {
                 Image(uiImage: picture).resizable().scaledToFit().accessibilityLabel(L("Картинка"))
-            } else if failed {
+            } else if let errorText {
                 VStack {
-                    Text(L("Не удалось загрузить картинку"))
+                    Text(errorText)
                     if full { Button(L("Повторить")) { attempt += 1 } }
                 }
             } else { ProgressView().accessibilityLabel(L("Загрузка картинки")) }
         }
         .task(id: attempt) {
-            failed = false
+            errorText = nil
             do { picture = try await store.image(path, full: full) }
-            catch { failed = true }
+            catch {
+                errorText = full && [.offline, .network].contains(error as? ChatError)
+                    ? L("Для загрузки полной картинки нужен интернет") : L("Не удалось загрузить картинку")
+            }
         }
     }
 }

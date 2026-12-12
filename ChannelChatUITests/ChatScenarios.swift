@@ -125,3 +125,54 @@ final class ChatScenarios: XCTestCase {
         XCTAssertTrue(app.textFields["login"].waitForExistence(timeout: 5))
     }
 }
+
+extension ChatScenarios {
+    func testNotificationOpensChannelWarmAndCold() throws {
+        start()
+        signIn()
+        XCTAssertTrue(app.buttons["channel-design@channel"].waitForExistence(timeout: 8))
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        app.buttons["channelOptions"].tap()
+        app.buttons["Включить уведомления"].tap()
+        let allow = springboard.buttons.matching(NSPredicate(format: "label IN %@", ["Разрешить", "Allow"])).firstMatch
+        let pending = app.descendants(matching: .any)["authPending"].firstMatch
+        for _ in 0..<18 {
+            if allow.waitForExistence(timeout: 3) { allow.tap(); break }
+            let inApp = app.alerts.buttons.matching(NSPredicate(format: "label IN %@", ["Разрешить", "Allow"])).firstMatch
+            if inApp.exists { inApp.tap(); break }
+            if !pending.exists { break }
+        }
+        XCTAssertTrue(pending.waitForNonExistence(timeout: 10), "Notification permission is still pending")
+
+        func createIncoming() {
+            app.buttons["channelOptions"].tap()
+            app.buttons["Новое сообщение в демо-канале"].tap()
+        }
+
+        let match = NSPredicate(format: "label CONTAINS[c] %@ AND label CONTAINS[c] %@", "design@channel", "Новых сообщений")
+        let banner = springboard.descendants(matching: .any).matching(match).firstMatch
+        createIncoming()
+        XCTAssertTrue(banner.waitForExistence(timeout: 12), springboard.debugDescription)
+        banner.tap()
+        XCTAssertTrue(app.navigationBars["design@channel"].waitForExistence(timeout: 8))
+        back()
+        createIncoming()
+        XCTAssertTrue(banner.waitForExistence(timeout: 12))
+        app.terminate()
+        let top = springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.18, dy: 0.005))
+        let bottom = springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.18, dy: 0.85))
+        top.press(forDuration: 0.05, thenDragTo: bottom)
+        let delivered = springboard.buttons.matching(match).firstMatch
+        XCTAssertTrue(delivered.waitForExistence(timeout: 8), springboard.debugDescription)
+        // Notification Center may expand a stack on the first tap.
+        for _ in 0..<2 {
+            let frame = delivered.frame
+            let point = springboard.coordinate(withNormalizedOffset: .zero)
+                .withOffset(CGVector(dx: frame.midX, dy: frame.midY))
+            point.tap()
+            if app.wait(for: .runningForeground, timeout: 4) { break }
+        }
+        XCTAssertEqual(app.state, .runningForeground)
+        XCTAssertTrue(app.navigationBars["design@channel"].waitForExistence(timeout: 12), app.debugDescription)
+    }
+}

@@ -11,6 +11,8 @@
 		2DABA9D46BA390D7150F7DDE /* Conversation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E91ACEA625DA8681267C317 /* Conversation.swift */; };
 		4E118198F080985C49E10274 /* PhotoViewer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1474C76A84D337A55758891A /* PhotoViewer.swift */; };
 		5D9E4DD7FD6A0BC209DB5670 /* Storage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A125B8C782F3226B59262EE /* Storage.swift */; };
+		5E3A5CAA96F72084D668A948 /* ChatNotifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C74BF7523F09CE72028C43A /* ChatNotifications.swift */; };
+		9C659D5EEDBE81DEC4E08A02 /* AccountCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93422C11524D20BD3D707715 /* AccountCache.swift */; };
 		9E2239E4B116B1CA3B01AFEF /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = CC279131B6571D9081283C62 /* Localizable.strings */; };
 		C4FEE6CF7825411C6B795986 /* ChatScenarios.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA716E2725D24D17F259DFB5 /* ChatScenarios.swift */; };
 		C76659C20A1A15E8971776C3 /* DemoTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6093A029FE0B52FEFAD19808 /* DemoTransport.swift */; };
@@ -45,7 +47,9 @@
 		3359A02AC9AB7100D8140BFA /* ChannelChat.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ChannelChat.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		6093A029FE0B52FEFAD19808 /* DemoTransport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoTransport.swift; sourceTree = "<group>"; };
 		674FF00AF6AE36D97F490949 /* ChatAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatAPI.swift; sourceTree = "<group>"; };
+		7C74BF7523F09CE72028C43A /* ChatNotifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatNotifications.swift; sourceTree = "<group>"; };
 		8A125B8C782F3226B59262EE /* Storage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Storage.swift; sourceTree = "<group>"; };
+		93422C11524D20BD3D707715 /* AccountCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountCache.swift; sourceTree = "<group>"; };
 		9F15C07A9822DA10786CDF8B /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/Localizable.strings; sourceTree = "<group>"; };
 		C30018C17ED1C089681F7B76 /* StateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StateTests.swift; sourceTree = "<group>"; };
 		DA716E2725D24D17F259DFB5 /* ChatScenarios.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatScenarios.swift; sourceTree = "<group>"; };
@@ -74,8 +78,10 @@
 		72BF5C3252064D03FC85AC0F /* ChannelChat */ = {
 			isa = PBXGroup;
 			children = (
+				93422C11524D20BD3D707715 /* AccountCache.swift */,
 				2CD4910A5054B03E1DD8A052 /* ChannelChatApp.swift */,
 				674FF00AF6AE36D97F490949 /* ChatAPI.swift */,
+				7C74BF7523F09CE72028C43A /* ChatNotifications.swift */,
 				28207FD4DE8C83DA5E5D155B /* ChatStore.swift */,
 				1E91ACEA625DA8681267C317 /* Conversation.swift */,
 				6093A029FE0B52FEFAD19808 /* DemoTransport.swift */,
@@ -228,8 +234,10 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9C659D5EEDBE81DEC4E08A02 /* AccountCache.swift in Sources */,
 				0C55842CA4F64585B5DBE214 /* ChannelChatApp.swift in Sources */,
 				D2CFF9F946EFF94EC9D633D6 /* ChatAPI.swift in Sources */,
+				5E3A5CAA96F72084D668A948 /* ChatNotifications.swift in Sources */,
 				F09CBAE91721BE6C43513441 /* ChatStore.swift in Sources */,
 				2DABA9D46BA390D7150F7DDE /* Conversation.swift in Sources */,
 				C76659C20A1A15E8971776C3 /* DemoTransport.swift in Sources */,
