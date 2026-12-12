@@ -169,5 +169,124 @@ extension ChatScenarios {
         if open.waitForExistence(timeout: 2) { open.tap() }
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 10), springboard.debugDescription)
         XCTAssertTrue(app.navigationBars["design@channel"].waitForExistence(timeout: 12), app.debugDescription)
+
+        back()
+        createIncoming()
+        XCTAssertTrue(banner.waitForExistence(timeout: 12))
+        banner.swipeUp()
+        app.buttons["logout"].tap()
+        XCTAssertTrue(app.textFields["login"].waitForExistence(timeout: 8))
+        top.press(forDuration: 0.05, thenDragTo: bottom)
+        XCTAssertTrue(delivered.waitForNonExistence(timeout: 6))
+        XCUIDevice.shared.press(.home)
+    }
+}
+
+extension ChatScenarios {
+    func testOfflineHistoryPhotoAndQueuedSendAfterRelaunch() {
+        start()
+        signIn()
+        let channel = "design@channel"
+        open(channel)
+        let picture = app.buttons["Открыть картинку"]
+        XCTAssertTrue(picture.waitForExistence(timeout: 8))
+        back()
+        app.buttons["channelOptions"].tap()
+        app.buttons["Отключить сеть"].tap()
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Показан сохранённый список каналов"].waitForExistence(timeout: 8))
+        open(channel)
+        XCTAssertTrue(app.staticTexts["Показана сохранённая переписка"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts["design@channel · 44"].exists)
+        picture.tap()
+        XCTAssertTrue(app.staticTexts["Для загрузки полной картинки нужен интернет"].waitForExistence(timeout: 5))
+        app.buttons["Закрыть"].tap()
+
+        let draft = app.descendants(matching: .any)["draft"].firstMatch
+        tapCenter(draft)
+        let text = String(Int.random(in: 100000...999999))
+        enterDigits(text, in: draft)
+        app.buttons["send"].tap()
+        XCTAssertTrue(app.staticTexts["В очереди"].waitForExistence(timeout: 5))
+        app.terminate()
+        app.launch()
+        open(channel)
+        XCTAssertTrue(app.staticTexts[text].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["В очереди"].exists)
+        back()
+        app.buttons["channelOptions"].tap()
+        app.buttons["Восстановить сеть"].tap()
+        open(channel)
+        XCTAssertTrue(app.staticTexts["Отправлено"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts["В очереди"].waitForNonExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts.matching(identifier: text).count, 1)
+
+        back()
+        app.buttons["channelOptions"].tap()
+        app.buttons["Отключить сеть"].tap()
+        app.buttons["logout"].tap()
+        let restore = app.buttons["Восстановить сеть"]
+        XCTAssertTrue(restore.waitForExistence(timeout: 5))
+        restore.tap()
+        signIn()
+        XCTAssertTrue(app.buttons["channel-" + channel].waitForExistence(timeout: 8))
+    }
+}
+
+extension ChatScenarios {
+    func testReadingOlderHistoryKeepsPositionUntilNewMessagesButton() {
+        start()
+        signIn()
+        open("swift@channel")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        let mid = app.coordinate(withNormalizedOffset: CGVector(dx: 0.72, dy: 0.30))
+        let lower = app.coordinate(withNormalizedOffset: CGVector(dx: 0.72, dy: 0.66))
+        for _ in 0..<4 {
+            mid.press(forDuration: 0.1, thenDragTo: lower)
+        }
+        let visible = app.staticTexts.allElementsBoundByIndex.filter {
+            $0.label.hasPrefix("swift@channel · ") && $0.isHittable
+        }.map(\.label)
+        XCTAssertFalse(visible.isEmpty)
+        app.buttons["channelOptions"].tap()
+        app.buttons["Новое сообщение в открытом чате"].tap()
+        let jump = app.buttons["Новые сообщения"]
+        XCTAssertTrue(jump.waitForExistence(timeout: 8))
+        XCTAssertTrue(visible.contains { app.staticTexts[$0].isHittable })
+        tapCenter(jump)
+        XCTAssertTrue(jump.waitForNonExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts.matching(identifier: "Новое сообщение для проверки").allElementsBoundByIndex.contains { $0.isHittable })
+    }
+}
+
+extension ChatScenarios {
+    func testEditAndCancelQueuedPostOffline() {
+        start()
+        signIn()
+        XCTAssertTrue(app.buttons["channelOptions"].waitForExistence(timeout: 8))
+        app.buttons["channelOptions"].tap()
+        app.buttons["Отключить сеть"].tap()
+        open("swift@channel")
+        let draft = app.descendants(matching: .any)["draft"].firstMatch
+        tapCenter(draft)
+        let text = String(Int.random(in: 10000...99999))
+        enterDigits(text, in: draft)
+        app.buttons["send"].tap()
+        app.buttons["Изменить сообщение"].tap()
+        let field = app.descendants(matching: .any)["queuedText"].firstMatch
+        XCTAssertEqual(field.value as? String, text)
+        tapCenter(field)
+        enterDigits("8", in: field)
+        guard let edited = field.value as? String, edited != text else { return XCTFail("Text did not change") }
+        app.buttons["Сохранить"].tap()
+        XCTAssertTrue(app.staticTexts[edited].waitForExistence(timeout: 5))
+        app.buttons["Отменить отправку"].tap()
+        XCTAssertTrue(app.staticTexts["В очереди"].waitForNonExistence(timeout: 5))
+        back()
+        app.buttons["channelOptions"].tap()
+        app.buttons["Восстановить сеть"].tap()
+        open("swift@channel")
+        XCTAssertFalse(app.staticTexts[edited].exists)
     }
 }

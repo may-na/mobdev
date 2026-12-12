@@ -57,6 +57,11 @@ private struct Login: View {
                 }
                 Section {
                     if let error = store.loginError { Text(error).foregroundStyle(.red) }
+                    #if DEBUG
+                    if ChatAPI.usingDemo && !store.online {
+                        Button(L("Восстановить сеть")) { store.toggleDemoNetwork() }
+                    }
+                    #endif
                     Button(action: submit) {
                         HStack { Text(L("Войти")); Spacer(); if store.loginBusy { ProgressView() } }
                     }

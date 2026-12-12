@@ -86,11 +86,12 @@ struct ChatAPI: ChatServing {
     }()
 
     let transport: URLSession
-    private let base = URL(string: "https://faerytea.name")!
+    private let base: URL
 
-    init() {
+    init(base: URL = URL(string: "https://faerytea.name")!, timeout: TimeInterval = 15) {
+        self.base = base
         let config = URLSessionConfiguration.ephemeral
-        config.timeoutIntervalForRequest = 15
+        config.timeoutIntervalForRequest = timeout
         #if DEBUG
         if Self.usingDemo {
             config.protocolClasses = [DemoTransport.self]
@@ -108,7 +109,15 @@ struct ChatAPI: ChatServing {
         if let session { request.setValue(session.token, forHTTPHeaderField: "X-Auth-Token") }
         let result: (Data, URLResponse)
         do { result = try await transport.data(for: request) }
-        catch let failure as URLError where failure.code == .notConnectedToInternet { throw ChatError.offline }
+        catch let failure as URLError {
+            switch failure.code {
+            case .notConnectedToInternet, .cannotFindHost, .dnsLookupFailed, .cannotConnectToHost:
+                throw ChatError.offline
+            default:
+                // The server may have received the request before the connection failed.
+                throw ChatError.network
+            }
+        }
         catch { throw ChatError.network }
         guard let response = result.1 as? HTTPURLResponse else { throw ChatError.invalid }
         switch response.statusCode {

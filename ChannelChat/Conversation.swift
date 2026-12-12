@@ -8,6 +8,8 @@ struct Conversation: View {
     @State private var editing: PendingPost?
     @State private var editedText = ""
 
+    @State private var historyScrollID = 0
+
     var body: some View {
         VStack(spacing: 0) {
             if let error = state.error {
@@ -44,14 +46,15 @@ struct Conversation: View {
                             }.id("s\(post.id)")
                         }
                         ForEach(state.pending) { item in localBubble(item).id(item.id.uuidString) }
-                        Color.clear.frame(height: 1).id("end")
+                        Color.clear.frame(height: 16)
+                            .background {
+                                GeometryReader { geo in
+                                    Color.clear.preference(key: BottomEdge.self, value: geo.frame(in: .named("history")).maxY)
+                                }
+                            }
+                            .id("end")
                     }
-                    .scrollTargetLayout().padding()
-                    .background(alignment: .bottom) {
-                        GeometryReader { geo in
-                            Color.clear.preference(key: BottomEdge.self, value: geo.frame(in: .named("history")).maxY)
-                        }.frame(height: 1)
-                    }
+                    .scrollTargetLayout().padding(.horizontal).padding(.top)
                 }
                 .defaultScrollAnchor(.bottom)
                 .scrollPosition(id: Binding(get: { state.anchor }, set: { if let value = $0 { state.anchor = value } }))
@@ -64,9 +67,14 @@ struct Conversation: View {
                 }
                 .scrollDismissesKeyboard(.interactively)
                 .refreshable { await store.load(channel, refresh: true) }
+                .id(historyScrollID)
             }
             if (store.account.rooms[channel]?.unread ?? 0) > 0 {
-                Button(L("Новые сообщения")) { state.anchor = "end" }.buttonStyle(.bordered)
+                Button(L("Новые сообщения")) {
+                    state.anchor = "end"
+                    // Start at the bottom even if the previous scroll target was recycled.
+                    historyScrollID += 1
+                }.buttonStyle(.bordered)
             }
             Divider()
             composer
@@ -76,6 +84,7 @@ struct Conversation: View {
             NavigationStack {
                 Form {
                     TextField(L("Сообщение"), text: $editedText, axis: .vertical)
+                        .accessibilityIdentifier("queuedText")
                     Button(L("Сохранить")) {
                         store.change(item.id, channel: channel, text: editedText)
                         editing = nil

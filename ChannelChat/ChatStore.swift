@@ -303,7 +303,10 @@ final class ChatStore: ObservableObject {
             if page.count < 20 { boundaries = boundaries.filter { $0 > top } }
         }
         var count = 0
-        if cursor == nil {
+        // A full latest page can hide a gap. Poll forward from the last
+        // counted ID before treating these messages as newly received.
+        let overlapsWatermark = room.watermark.map { mark in fresh.keys.contains { $0 <= mark } } ?? true
+        if cursor == nil && (incremental || page.count < 20 || overlapsWatermark) {
             if let previous = room.watermark {
                 count = fresh.values.filter { $0.id > previous && $0.from != session.name }.count
             }
@@ -354,14 +357,16 @@ final class ChatStore: ObservableObject {
         active && session?.name == user && namespace == storage.service && account.alerts && selected != channel && account.rooms[channel]?.muted != true
     }
 
-    func toggleAlerts() async {
+    func toggleAlerts(requestPermission: () async throws -> Bool = {
+        try await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])
+    }) async {
         guard session != nil, !requestingAlerts else { return }
         let current = generation
         requestingAlerts = true
         defer { if current == generation { requestingAlerts = false } }
         var enabled = false
         if !account.alerts {
-            do { enabled = try await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) }
+            do { enabled = try await requestPermission() }
             catch { enabled = false }
         }
         guard generation == current else { return }

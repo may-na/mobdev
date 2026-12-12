@@ -9,6 +9,8 @@ private final class Stub: ChatServing {
     var historyError: ChatError?
     var onHistory: ((String) async throws -> [Post])?
     var onSend: (() async throws -> Int64)?
+    var imageData: Data?
+    var imageCalls = 0
     var sendCalls = 0
     var sent: [String] = []
 
@@ -29,7 +31,11 @@ private final class Stub: ChatServing {
         if let onSend { return try await onSend() }
         return Int64(41 + sendCalls)
     }
-    func image(_ path: String, full: Bool, session: Session) async throws -> Data { throw ChatError.invalid }
+    func image(_ path: String, full: Bool, session: Session) async throws -> Data {
+        imageCalls += 1
+        guard let imageData else { throw ChatError.invalid }
+        return imageData
+    }
     func logout(_ session: Session) async {}
 }
 
@@ -253,7 +259,9 @@ extension StateTests {
         await store.load("A")
         let disk = AccountDisk(namespace: storage.service, user: "Student")
         let renderer = UIGraphicsImageRenderer(size: CGSize(width: 4, height: 4))
-        try disk.cacheImage(renderer.pngData { _ in }, key: "thumb/pic")
+        api.imageData = renderer.pngData { _ in }
+        _ = try await store.image("pic", full: false)
+        XCTAssertEqual(api.imageCalls, 1)
         let restored = ChatStore(api: api, storage: storage)
         restored.connectionChanged(false)
         await restored.loadChannels()
@@ -262,7 +270,8 @@ extension StateTests {
         XCTAssertEqual(restored.timeline("A").posts.count, 20)
         XCTAssertNotNil(restored.timeline("A").error)
         let thumb = try await restored.image("pic", full: false)
-        XCTAssertEqual(thumb.size.width > 0, true)
+        XCTAssertGreaterThan(thumb.size.width, 0)
+        XCTAssertEqual(api.imageCalls, 1)
         await restored.load("B")
         XCTAssertEqual(restored.timeline("B").error, L("Этот чат ещё не загружен"))
         restored.end()
@@ -284,5 +293,206 @@ extension StateTests {
             XCTAssertEqual(store.account.rooms["A"]?.unread, expected)
         }
         XCTAssertEqual(store.timeline("A").posts.count, 46)
+    }
+}
+
+extension StateTests {
+    func testLatestPageWithGapDoesNotSkipUnreadOrNotifyTwice() async {
+        let api = Stub()
+        let store = await start(api)
+        defer { store.end() }
+        api.page = [Post(id: 1, sender: "Alex", text: "baseline")]
+        await store.load("A")
+        let burst = (2...46).map { Post(id: Int64($0), sender: "Alex", text: "new") }
+        api.page = Array(burst.suffix(20))
+        await store.load("A", refresh: true)
+        XCTAssertEqual(store.account.rooms["A"]?.watermark, 1)
+        api.page = burst
+        for expected in [20, 40, 45, 45] {
+            await store.load("A", refresh: true, polling: true)
+            XCTAssertEqual(store.account.rooms["A"]?.unread, expected)
+        }
+        XCTAssertEqual(store.timeline("A").posts.count, 46)
+    }
+
+    func testDenialAndReadingOlderMessagesKeepChatUsable() async {
+        let api = Stub()
+        let store = await start(api)
+        defer { store.end() }
+        await store.toggleAlerts { false }
+        XCTAssertFalse(store.account.alerts)
+        XCTAssertNotNil(store.notice)
+        api.page = [Post(id: 1, sender: "Alex", text: "baseline")]
+        await store.load("A")
+        store.selected = "A"
+        let state = store.timeline("A")
+        state.anchor = "s1"
+        store.reachedEnd(false, channel: "A")
+        api.page.append(Post(id: 2, sender: "Alex", text: "new"))
+        await store.load("A", refresh: true)
+        XCTAssertEqual(store.account.rooms["A"]?.unread, 1)
+        XCTAssertEqual(state.anchor, "s1")
+        XCTAssertFalse(store.shouldPresent("A", user: "Student", namespace: store.storage.service))
+        await store.toggleAlerts { true }
+        XCTAssertFalse(store.shouldPresent("A", user: "Student", namespace: store.storage.service))
+        store.reachedEnd(true, channel: "A")
+        XCTAssertEqual(store.account.rooms["A"]?.unread, 0)
+        store.edit("hello", in: "A")
+        await store.send("A")
+        XCTAssertEqual(api.sent, ["A/hello"])
+    }
+
+    func testConcurrentRefreshSharesOneRequestAndCanRetry() async throws {
+        let api = Stub()
+        let store = await start(api)
+        defer { store.end() }
+        let started = expectation(description: "history request in flight")
+        var response: CheckedContinuation<[Post], Never>?
+        api.onHistory = { _ in await withCheckedContinuation { response = $0; started.fulfill() } }
+        let first = Task { await store.load("A", refresh: true) }
+        await fulfillment(of: [started], timeout: 3)
+        await store.load("A", refresh: true, polling: true)
+        XCTAssertEqual(api.historyCalls, ["A"])
+        response?.resume(returning: [try post(1)])
+        await first.value
+        api.onHistory = nil
+        api.historyError = .network
+        await store.load("A", refresh: true)
+        XCTAssertEqual(store.timeline("A").error, L("Показана сохранённая переписка"))
+        api.historyError = nil
+        api.page = [try post(2)]
+        await store.load("A", refresh: true)
+        XCTAssertNil(store.timeline("A").error)
+        XCTAssertEqual(store.timeline("A").posts.map(\.id), [1, 2])
+    }
+
+    func testRemovingUnconfirmedItemKeepsServerCopy() async {
+        let api = Stub()
+        let store = await start(api)
+        defer { store.end() }
+        api.onSend = {
+            api.page.append(Post(id: 150, sender: "Student", text: "paid"))
+            throw ChatError.network
+        }
+        store.edit("paid", in: "A")
+        await store.send("A")
+        guard let item = store.timeline("A").pending.first else { return XCTFail("Missing unconfirmed item") }
+        await store.load("A", refresh: true)
+        store.change(item.id, channel: "A", text: nil)
+        await store.load("A", refresh: true)
+        XCTAssertEqual(store.timeline("A").posts.map(\.id), [150])
+        XCTAssertTrue(store.timeline("A").pending.isEmpty)
+        XCTAssertEqual(api.sendCalls, 1)
+    }
+
+    func testDiskHistoryLimitsAndImageEviction() async throws {
+        let api = Stub()
+        let store = await start(api)
+        defer { store.end() }
+        let disk = AccountDisk(namespace: store.storage.service, user: "Student")
+        for group in 0..<11 {
+            api.page = try (1...20).map { try post(20 * group + $0) }
+            await store.load("A", refresh: true, polling: true)
+        }
+        XCTAssertEqual(try disk.read()?.rooms["A"]?.posts.map(\.id), (21...220).map(Int64.init))
+        var snapshot = store.account
+        for position in 0..<21 {
+            var room = RoomCache()
+            room.posts = [try post(position)]
+            room.hasCachedPage = true
+            room.touched = Date(timeIntervalSince1970: TimeInterval(position))
+            room.unread = 5
+            snapshot.rooms[String(position)] = room
+        }
+        snapshot.limitHistory()
+        XCTAssertEqual(snapshot.rooms.values.filter { !$0.posts.isEmpty }.count, 20)
+        XCTAssertFalse(snapshot.rooms["0"]?.hasCachedPage ?? true)
+        XCTAssertEqual(snapshot.rooms["0"]?.unread, 5)
+        let bytes = Data(repeating: 1, count: AccountDisk.imageLimit / 2)
+        try disk.cacheImage(bytes, key: "old")
+        try disk.cacheImage(bytes, key: "keep")
+        XCTAssertNotNil(disk.image("keep"))
+        try disk.cacheImage(Data([3]), key: "new")
+        XCTAssertNil(disk.image("old"))
+        XCTAssertNotNil(disk.image("keep"))
+        XCTAssertEqual(disk.image("new"), Data([3]))
+    }
+}
+
+extension StateTests {
+    func testActivePollingRepeatsAndRechecksOnForeground() async {
+        let api = Stub()
+        let store = await start(api)
+        defer { store.end() }
+        let first = expectation(description: "Initial check")
+        let periodic = expectation(description: "Next foreground poll")
+        var polls = 0
+        api.onHistory = { channel in
+            if channel == "A" {
+                polls += 1
+                if polls == 1 { first.fulfill() }
+                if polls == 2 { periodic.fulfill() }
+            }
+            return [Post(id: Int64(polls), sender: "Alex", text: "update")]
+        }
+        let running = Task { await store.runChecks() }
+        await fulfillment(of: [first], timeout: 5)
+        await fulfillment(of: [periodic], timeout: 40)
+        store.active = false
+        running.cancel()
+        await running.value
+        await store.runChecks()
+        XCTAssertEqual(polls, 2)
+        let resumed = expectation(description: "Immediate check when active again")
+        api.onHistory = { _ in
+            if polls == 2 { resumed.fulfill() }
+            polls += 1
+            return []
+        }
+        store.active = true
+        let foreground = Task { await store.runChecks() }
+        await fulfillment(of: [resumed], timeout: 5)
+        foreground.cancel()
+        await foreground.value
+    }
+}
+
+extension StateTests {
+    func testUnresponsiveHTTPServerKeepsCacheAndRequiresManualRetry() async throws {
+        // A real TCP listener accepts connections but never returns an HTTP
+        // response, so the client cannot determine if the POST succeeded.
+        let fd = socket(AF_INET, SOCK_STREAM, 0)
+        XCTAssertGreaterThanOrEqual(fd, 0)
+        guard fd >= 0 else { return }
+        defer { close(fd) }
+        var address = sockaddr_in()
+        address.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
+        address.sin_family = sa_family_t(AF_INET)
+        address.sin_addr.s_addr = inet_addr("127.0.0.1")
+        var length = socklen_t(MemoryLayout<sockaddr_in>.size)
+        let ready = withUnsafeMutablePointer(to: &address) { pointer in
+            pointer.withMemoryRebound(to: sockaddr.self, capacity: 1) {
+                bind(fd, $0, length) == 0 && listen(fd, 8) == 0 && getsockname(fd, $0, &length) == 0
+            }
+        }
+        XCTAssertTrue(ready)
+        guard ready else { return }
+        let url = try XCTUnwrap(URL(string: "http://127.0.0.1:\(UInt16(bigEndian: address.sin_port))"))
+        let seed = Stub()
+        let cached = await start(seed)
+        await cached.loadChannels()
+        seed.page = [try post(1)]
+        await cached.load("A")
+        let client = ChatStore(api: ChatAPI(base: url, timeout: 2), storage: cached.storage)
+        defer { client.end(expired: true); cached.end() }
+        await client.loadChannels(refresh: true)
+        await client.load("A", refresh: true)
+        XCTAssertEqual(client.channels, ["A", "B"])
+        XCTAssertEqual(client.timeline("A").posts.map(\.id), [1])
+        XCTAssertEqual(client.timeline("A").error, L("Показана сохранённая переписка"))
+        client.edit("offline", in: "A")
+        await client.send("A")
+        XCTAssertEqual(client.timeline("A").pending.map(\.status), [.uncertain])
+        XCTAssertEqual(client.drafts["A"], "offline")
     }
 }
