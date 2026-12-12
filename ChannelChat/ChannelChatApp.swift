@@ -17,8 +17,8 @@ struct ChannelChatApp: App {
 
 private struct Login: View {
     @EnvironmentObject var store: ChatStore
-    @State private var name = ""
-    @State private var password = ""
+    @State private var name = ChatAPI.usingDemo ? "Student" : ""
+    @State private var password = ChatAPI.usingDemo ? "1234" : ""
     @FocusState private var focus: Field?
     enum Field { case name, password }
 
