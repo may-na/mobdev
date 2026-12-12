@@ -71,13 +71,19 @@ protocol ChatServing {
 }
 
 struct ChatAPI: ChatServing {
-    static var usingDemo: Bool {
+    static let usingDemo: Bool = {
         #if DEBUG
-        return ProcessInfo.processInfo.arguments.contains("--demo")
+        let arguments = ProcessInfo.processInfo.arguments
+        let key = "ChannelChat.debugDemoMode"
+        if arguments.contains("--live") || arguments.contains("--demo") {
+            UserDefaults.standard.set(!arguments.contains("--live"), forKey: key)
+        }
+        // A system launch from Notification Center has no Xcode launch arguments.
+        return UserDefaults.standard.bool(forKey: key)
         #else
         return false
         #endif
-    }
+    }()
 
     let transport: URLSession
     private let base = URL(string: "https://faerytea.name")!

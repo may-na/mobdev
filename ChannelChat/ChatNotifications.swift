@@ -43,7 +43,9 @@ final class ChatAppDelegate: NSObject, UIApplicationDelegate, UNUserNotification
     func application(_ application: UIApplication, configurationForConnecting session: UISceneSession,
                      options: UIScene.ConnectionOptions) -> UISceneConfiguration {
         if let response = options.notificationResponse { receive(response) }
-        return session.configuration
+        let configuration = UISceneConfiguration(name: nil, sessionRole: session.role)
+        configuration.delegateClass = ChatWindowDelegate.self
+        return configuration
     }
 
     private func receive(_ response: UNNotificationResponse) {
@@ -65,3 +67,5 @@ final class ChatAppDelegate: NSObject, UIApplicationDelegate, UNUserNotification
         return show ? [.banner, .list, .sound] : []
     }
 }
+
+private final class ChatWindowDelegate: NSObject, UIWindowSceneDelegate {}

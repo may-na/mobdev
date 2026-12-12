@@ -127,7 +127,7 @@ final class ChatScenarios: XCTestCase {
 }
 
 extension ChatScenarios {
-    func testNotificationOpensChannelWarmAndCold() throws {
+    func testDeliveredNotificationOpensChannelWarmAndCold() throws {
         start()
         signIn()
         XCTAssertTrue(app.buttons["channel-design@channel"].waitForExistence(timeout: 8))
@@ -164,15 +164,10 @@ extension ChatScenarios {
         top.press(forDuration: 0.05, thenDragTo: bottom)
         let delivered = springboard.buttons.matching(match).firstMatch
         XCTAssertTrue(delivered.waitForExistence(timeout: 8), springboard.debugDescription)
-        // Notification Center may expand a stack on the first tap.
-        for _ in 0..<2 {
-            let frame = delivered.frame
-            let point = springboard.coordinate(withNormalizedOffset: .zero)
-                .withOffset(CGVector(dx: frame.midX, dy: frame.midY))
-            point.tap()
-            if app.wait(for: .runningForeground, timeout: 4) { break }
-        }
-        XCTAssertEqual(app.state, .runningForeground)
+        delivered.swipeRight()
+        let open = springboard.buttons.matching(NSPredicate(format: "label IN %@", ["Открыть", "Open"])).firstMatch
+        if open.waitForExistence(timeout: 2) { open.tap() }
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 10), springboard.debugDescription)
         XCTAssertTrue(app.navigationBars["design@channel"].waitForExistence(timeout: 12), app.debugDescription)
     }
 }
